@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise AI Spreadsheet Portal</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Markdown Parser -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+        <style>
+        :root {
+            /* Sophisticated Color Palette */
+            --bg-canvas: #FCFCFD; /* Very subtle off-white for the main background */
+            --panel-bg: #FFFFFF;
+            
+            --slate-50: #F8FAFC;
+            --slate-100: #F1F5F9;
+            --slate-200: #E2E8F0;
+            --slate-300: #CBD5E1;
+            --slate-400: #94A3B8;
+            --slate-500: #64748B;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-800: #1E293B;
+            --slate-900: #0F172A;
+            
+            --text-primary: var(--slate-900);
+            --text-secondary: var(--slate-600);
+            --text-muted: var(--slate-400);
+            
+            --primary: #0F172A; /* Deep Midnight Slate */
+            --primary-hover: #1E293B;
+            --primary-accent: #3B82F6; /* Refined Azure */
+            
+            --success: #10B981;
+            --success-bg: #ECFDF5;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --danger-bg: #FEF2F2;
+            
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Courier New', Courier, monospace;
+            
+            /* Elevation & Shadows */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.02);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.03), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.04), 0 10px 10px -5px rgba(0, 0, 0, 0.01);
+            
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            --radius-pill: 9999px;
+            
+            --border-soft: 1px solid rgba(226, 232, 240, 0.6);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            letter-spacing: -0.015em;
+        }
+
+        .app-container {
+            display: flex;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            padding: 16px; /* Floating layout padding */
+            gap: 16px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 300px;
+            background: var(--panel-bg);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-md);
+            border: var(--border-soft);
+            display: flex;
+            flex-direction: column;
+            padding: 28px 24px;
+            gap: 32px;
+            z-index: 10;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .brand-section {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-logo {
+            background: var(--primary);
+            width: 42px;
+            height: 42px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .brand-info h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+
+        .brand-info p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+            margin-top: 2px;
+        }
+
+        .status-panel {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-canvas);
+            border-radius: var(--radius-pill);
+            padding: 8px 16px;
+            border: var(--border-soft);
+            font-size: 0.78rem;
+            font-weight: 500;
+        }
+
+        .status-value {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-primary);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .status-dot.connected {
+            background-color: var(--success);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+
+        .status-dot.disconnected {
+            background-color: var(--danger);
+        }
+
+        /* Pipeline CI/CD Stepper */
+        .pipeline-section {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .section-title {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .pipeline-stepper {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .pipeline-stepper::before {
+            content: '';
+            position: absolute;
+            left: 11px;
+            top: 20px;
+            bottom: 24px;
+            width: 2px;
+            background: var(--slate-100);
+            z-index: 1;
+        }
+
+        .step-item {
+            position: relative;
+            padding-bottom: 24px;
+            z-index: 2;
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            opacity: 0.6;
+            transition: opacity 0.3s ease;
+        }
+
+        .step-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .step-dot-indicator {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--slate-200);
+            border: 3px solid var(--panel-bg);
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .step-dot-indicator::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        .step-content {
+            padding-top: 3px;
+        }
+
+        .step-title {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .step-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+        }
+
+        /* Active/Success States */
+        .step-item.active { opacity: 1; }
+        .step-item.active .step-dot-indicator {
+            background: var(--primary-accent);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+        
+        .step-item.success { opacity: 1; }
+        .step-item.success .step-dot-indicator {
+            background: var(--primary);
+        }
+        .step-item.success .step-dot-indicator::after {
+            opacity: 1;
+        }
+
+        /* Suggestions Quick Actions */
+        .suggestions-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .suggestion-pill {
+            background: var(--panel-bg);
+            border: var(--border-soft);
+            border-radius: var(--radius-lg);
+            padding: 12px 14px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-align: left;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .suggestion-pill:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+            color: var(--text-primary);
+            border-color: var(--slate-300);
+        }
+
+        .suggestion-pill i {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            transition: color 0.2s;
+        }
+        .suggestion-pill:hover i {
+            color: var(--primary);
+        }
+
+        /* Main Chat Area */
+        .chat-container {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--panel-bg);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-md);
+            border: var(--border-soft);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            height: 70px;
+            border-bottom: var(--border-soft);
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 20;
+        }
+
+        .chat-header-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-header-title {
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+
+        .output-badge {
+            font-size: 0.75rem;
+            font-weight: 500;
+            padding: 6px 12px;
+            border-radius: var(--radius-pill);
+            background: var(--bg-canvas);
+            border: var(--border-soft);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Messages Area */
+        .messages-area {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 100px 32px 140px 32px; /* Pad for header and floating input */
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            scroll-behavior: smooth;
+        }
+
+        .message-row {
+            display: flex;
+            width: 100%;
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            opacity: 0;
+            transform: translateY(10px);
+            flex-shrink: 0;
+        }
+
+        .message-row.user-row {
+            justify-content: flex-end;
+        }
+
+        .message-wrapper {
+            display: flex;
+            gap: 16px;
+            max-width: 75%;
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-pill);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        /* User Avatar - Refined Slate Gradient */
+        .message-row.user-row .message-avatar {
+            background: linear-gradient(135deg, var(--slate-700), var(--slate-900));
+            color: white;
+            order: 2;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Agent Avatar */
+        .message-row.agent-row .message-avatar {
+            background: #FFFFFF;
+            border: 1px solid var(--slate-200);
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .message-bubble {
+            padding: 14px 20px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            word-wrap: break-word;
+        }
+
+        .message-row.user-row .message-bubble {
+            background-color: var(--slate-900);
+            color: #FFFFFF;
+            border-radius: 20px 20px 4px 20px;
+            box-shadow: var(--shadow-md);
+            font-weight: 400;
+        }
+
+        .message-row.agent-row .message-bubble {
+            background-color: var(--slate-50);
+            color: var(--text-primary);
+            border: var(--border-soft);
+            border-radius: 20px 20px 20px 4px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Premium Tool Activity Card */
+        .tool-activity-card {
+            background: #FFFFFF;
+            border: var(--border-soft);
+            border-radius: var(--radius-lg);
+            padding: 16px 20px;
+            margin: 8px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .tool-activity-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--slate-200);
+            transition: background 0.3s ease;
+        }
+
+        .tool-activity-card.running::before { background: var(--primary-accent); }
+        .tool-activity-card.success::before { background: var(--primary); }
+        .tool-activity-card.failed::before { background: var(--danger); }
+
+        .tool-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .tool-card-title-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .tool-card-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-md);
+            background: var(--slate-50);
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            border: var(--border-soft);
+        }
+
+        .tool-card-status-badge {
+            font-size: 0.7rem;
+            padding: 4px 10px;
+            border-radius: var(--radius-pill);
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tool-activity-card.running .tool-card-status-badge {
+            background: #EFF6FF;
+            color: var(--primary-accent);
+        }
+        .tool-activity-card.success .tool-card-status-badge {
+            background: var(--slate-100);
+            color: var(--primary);
+        }
+        .tool-activity-card.failed .tool-card-status-badge {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        .tool-card-body {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            padding: 12px;
+            background: var(--slate-900);
+            color: var(--slate-300);
+            border-radius: var(--radius-md);
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 150px;
+            overflow-y: auto;
+            line-height: 1.5;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* Tool Actions */
+        .tool-card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .action-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--primary);
+            color: #FFFFFF;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: var(--radius-pill);
+            font-size: 0.8rem;
+            font-weight: 500;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .action-link-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+            background: var(--primary-hover);
+        }
+
+        .action-link-btn.secondary {
+            background: #FFFFFF;
+            border: var(--border-soft);
+            color: var(--text-primary);
+        }
+
+        .action-link-btn.secondary:hover {
+            background: var(--slate-50);
+        }
+
+        /* Error Cards */
+        .system-error-card {
+            background: var(--danger-bg);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            border-radius: var(--radius-lg);
+            padding: 14px 18px;
+            align-self: center;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            max-width: 80%;
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Typing Indicator */
+        .typing-bubble-container {
+            align-self: flex-start;
+            display: none;
+            gap: 6px;
+            align-items: center;
+            padding: 12px 20px;
+            background: var(--slate-50);
+            border-radius: 20px 20px 20px 4px;
+            border: var(--border-soft);
+            margin-left: 52px;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--text-muted);
+            border-radius: 50%;
+            animation: typingPulse 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        /* Floating Input Panel */
+        .input-panel {
+            position: absolute;
+            bottom: 32px;
+            left: 32px;
+            right: 32px;
+            z-index: 20;
+            display: flex;
+            justify-content: center;
+            pointer-events: none; /* Let clicks pass through outside the bar */
+        }
+
+        .input-form {
+            display: flex;
+            pointer-events: auto;
+            width: 100%;
+            max-width: 768px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: var(--radius-pill);
+            padding: 6px;
+            box-shadow: var(--shadow-xl);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .input-form:focus-within {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 25px 35px -5px rgba(0, 0, 0, 0.08), 0 0 0 4px rgba(15, 23, 42, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .input-form input {
+            flex-grow: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            padding: 12px 20px;
+        }
+
+        .input-form input::placeholder {
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .send-button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .send-button:hover:not(:disabled) {
+            transform: scale(1.05);
+            background: var(--primary-hover);
+        }
+
+        .send-button:disabled {
+            background: var(--slate-200);
+            color: var(--slate-400);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Scrollbars */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb {
+            background: var(--slate-200);
+            border-radius: var(--radius-pill);
+        }
+        ::-webkit-scrollbar-thumb:hover { background: var(--slate-300); }
+
+        /* Markdown Styling inside Bubbles */
+        .message-bubble h1, .message-bubble h2, .message-bubble h3 {
+            margin-top: 12px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: inherit;
+        }
+        .message-bubble h1 { font-size: 1.25rem; letter-spacing: -0.02em; }
+        .message-bubble h2 { font-size: 1.1rem; }
+        
+        .message-bubble p { margin-bottom: 12px; }
+        .message-bubble p:last-child { margin-bottom: 0; }
+        
+        .message-bubble ul, .message-bubble ol { margin-left: 20px; margin-bottom: 12px; }
+        .message-bubble li { margin-bottom: 4px; }
+
+        .message-bubble table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 16px 0;
+            font-size: 0.85rem;
+            background: #FFFFFF;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: var(--border-soft);
+        }
+        .message-bubble th, .message-bubble td {
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: var(--border-soft);
+        }
+        .message-bubble th {
+            background-color: var(--slate-50);
+            font-weight: 600;
+        }
+        .message-bubble tr:last-child td { border-bottom: none; }
+
+        .message-bubble code {
+            background: rgba(0, 0, 0, 0.05);
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 0.85em;
+        }
+
+        .user-row .message-bubble code {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Animations */
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes typingPulse {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand-section">
+            <div class="brand-logo">
+                <i class="fa-solid fa-square-poll-horizontal"></i>
+            </div>
+            <div class="brand-info">
+                <h2>Data Portal</h2>
+                <p>Enterprise Office Automation</p>
+            </div>
+        </div>
+
+        <div class="status-panel">
+            <div class="status-row">
+                <span class="status-label">Agent Status</span>
+                <span class="status-value" id="ws-status-text">
+                    <span class="status-dot disconnected" id="ws-status-dot"></span>
+                    Offline
+                </span>
+            </div>
+            <div class="status-row">
+                <span class="status-label">Pipeline Mode</span>
+                <span class="status-value" style="color: var(--primary);">Autonomous</span>
+            </div>
+        </div>
+
+        <!-- Pipeline Workflow Stepper -->
+        <div class="pipeline-section">
+            <h3 class="section-title">Execution Pipeline</h3>
+            <div class="pipeline-stepper">
+                <div class="step-item" id="step-csv">
+                    <div class="step-dot-indicator"></div>
+                    <div class="step-content">
+                        <div class="step-title">CSV Generation</div>
+                        <div class="step-desc">Faker sample employee database</div>
+                    </div>
+                </div>
+                <div class="step-item" id="step-excel">
+                    <div class="step-dot-indicator"></div>
+                    <div class="step-content">
+                        <div class="step-title">Excel Workbook</div>
+                        <div class="step-desc">Populate and format sheet</div>
+                    </div>
+                </div>
+                <div class="step-item" id="step-sheets">
+                    <div class="step-dot-indicator"></div>
+                    <div class="step-content">
+                        <div class="step-title">Google Sheets Sync</div>
+                        <div class="step-desc">Upload via Google API</div>
+                    </div>
+                </div>
+                <div class="step-item" id="step-open">
+                    <div class="step-dot-indicator"></div>
+                    <div class="step-content">
+                        <div class="step-title">Desktop Open</div>
+                        <div class="step-desc">Launch Excel locally</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Start Suggestions -->
+        <div class="suggestions-section">
+            <h3 class="section-title">Quick Actions</h3>
+            <button class="suggestion-pill" onclick="runSuggestedPrompt('Generate a list of 25 employees, import them into an Excel workbook, and then upload them to Google Sheets.')">
+                <i class="fa-solid fa-play"></i> Run Full Pipeline
+            </button>
+            <button class="suggestion-pill" onclick="runSuggestedPrompt('Generate 20 employees and create a formatted Excel sheet. Then open Excel on my desktop.')">
+                <i class="fa-solid fa-file-excel"></i> Local Excel Generation
+            </button>
+            <button class="suggestion-pill" onclick="runSuggestedPrompt('Sync employee dataset to Google Sheets.')">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Sync to Google Sheets
+            </button>
+        </div>
+    </aside>
+
+    <!-- Chat Area -->
+    <main class="chat-container">
+        <header class="chat-header">
+            <div class="chat-header-info">
+                <i class="fa-solid fa-robot" style="color: var(--primary);"></i>
+                <span class="chat-header-title">Enterprise Assistant</span>
+            </div>
+            <div class="output-badge">
+                <i class="fa-solid fa-folder-open"></i>
+                <span>output/</span>
+            </div>
+        </header>
+
+        <div class="messages-area" id="messages-area">
+            <div class="message-row agent-row">
+                <div class="message-wrapper">
+                    <div class="message-avatar"><i class="fa-solid fa-robot"></i></div>
+                    <div class="message-bubble">
+                        Greetings! I am your Enterprise Data Assistant. I am equipped to generate sample datasets, compile formatted Excel workbooks, synchronize reports to Google Sheets, and manage spreadsheet files.
+                        <br><br>
+                        What corporate task may I perform for you today?
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Typing Indicator -->
+        <div class="typing-bubble-container" id="typing-indicator">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <span class="typing-text">Agent processing task...</span>
+        </div>
+
+        <div class="input-panel">
+            <form class="input-form" id="chat-form">
+                <input type="text" id="prompt-input" placeholder="Instruct the agent (e.g. Generate employee CSV and sync to Sheets)..." autocomplete="off" required>
+                <button type="submit" class="send-button" id="send-btn">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+    </main>
+</div>
+
+<script>
+    const messagesArea = document.getElementById('messages-area');
+    const chatForm = document.getElementById('chat-form');
+    const promptInput = document.getElementById('prompt-input');
+    const sendBtn = document.getElementById('send-btn');
+    const typingIndicator = document.getElementById('typing-indicator');
+    const wsStatusDot = document.getElementById('ws-status-dot');
+    const wsStatusText = document.getElementById('ws-status-text');
+
+    // Generate a random thread ID for this session
+    const threadId = Math.random().toString(36).substring(2, 10);
+    
+    // Connect to WebSocket
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${protocol}//${window.location.host}/ws/chat/${threadId}`;
+    let ws;
+    let stepIndex = 0;
+
+    function connectWebSocket() {
+        ws = new WebSocket(wsUrl);
+
+        ws.onopen = () => {
+            console.log('WebSocket connected');
+            wsStatusDot.className = 'status-dot connected';
+            wsStatusText.innerHTML = '<span class="status-dot connected"></span>Online';
+        };
+
+        ws.onclose = () => {
+            console.log('WebSocket disconnected');
+            wsStatusDot.className = 'status-dot disconnected';
+            wsStatusText.innerHTML = '<span class="status-dot disconnected"></span>Offline';
+            setTimeout(connectWebSocket, 3000); // Auto reconnect in 3s
+        };
+
+        ws.onerror = (error) => {
+            console.error('WebSocket Error:', error);
+        };
+
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            console.log('Received message:', data);
+
+            if (data.type === 'message') {
+                appendAgentMessage(data.content);
+            } else if (data.type === 'tool_call') {
+                handleToolCall(data.tool, data.args);
+            } else if (data.type === 'tool_result') {
+                handleToolResult(data.tool, data.result);
+            } else if (data.type === 'error') {
+                appendSystemError(data.content);
+            } else if (data.type === 'done') {
+                typingIndicator.style.display = 'none';
+                sendBtn.disabled = false;
+                promptInput.disabled = false;
+                promptInput.focus();
+            }
+            
+            scrollToBottom();
+        };
+    }
+
+    connectWebSocket();
+
+    chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        submitPrompt(promptInput.value.trim());
+    });
+
+    function submitPrompt(message) {
+        if (!message) return;
+
+        // Reset Stepper items in sidebar
+        resetStepper();
+
+        // Display user message
+        appendUserMessage(message);
+        
+        // Send to server
+        ws.send(message);
+
+        // Update UI state
+        promptInput.value = '';
+        sendBtn.disabled = true;
+        promptInput.disabled = true;
+        typingIndicator.style.display = 'flex';
+        scrollToBottom();
+        stepIndex++;
+    }
+
+    function runSuggestedPrompt(text) {
+        promptInput.value = text;
+        submitPrompt(text);
+    }
+
+    // Append standard user message
+    function appendUserMessage(content) {
+        const row = document.createElement('div');
+        row.className = 'message-row user-row';
+        row.innerHTML = `
+            <div class="message-wrapper">
+                <div class="message-avatar"><i class="fa-solid fa-user"></i></div>
+                <div class="message-bubble">${content.replace(/\n/g, '<br>')}</div>
+            </div>
+        `;
+        messagesArea.appendChild(row);
+    }
+
+    // Append formatted agent markdown message
+    function appendAgentMessage(content) {
+        const row = document.createElement('div');
+        row.className = 'message-row agent-row';
+        
+        // Parse markdown using marked.js
+        const htmlContent = marked.parse(content);
+        
+        row.innerHTML = `
+            <div class="message-wrapper">
+                <div class="message-avatar"><i class="fa-solid fa-robot"></i></div>
+                <div class="message-bubble">${htmlContent}</div>
+            </div>
+        `;
+        messagesArea.appendChild(row);
+    }
+
+    // Handle tool execution start
+    function handleToolCall(toolName, args) {
+        const stepId = getStepIdFromTool(toolName);
+        if (stepId) {
+            updateStepperUI(stepId, 'active', getStepDescRunning(toolName));
+        }
+
+        const cardId = `tool-${toolName}-${stepIndex}`;
+        let existingCard = document.getElementById(cardId);
+        
+        if (!existingCard) {
+            const card = document.createElement('div');
+            card.className = 'tool-activity-card running';
+            card.id = cardId;
+            
+            const toolTitle = getToolLabel(toolName);
+            const toolIcon = getToolIcon(toolName);
+            
+            card.innerHTML = `
+                <div class="tool-card-header">
+                    <div class="tool-card-title-area">
+                        <span class="tool-card-icon">${toolIcon}</span>
+                        <span>${toolTitle}</span>
+                    </div>
+                    <span class="tool-card-status-badge"><i class="fa-solid fa-circle-notch fa-spin"></i> Executing</span>
+                </div>
+                <div class="tool-card-body">Input Parameters:\n${JSON.stringify(args, null, 2)}</div>
+            `;
+            messagesArea.appendChild(card);
+        }
+    }
+
+    // Handle tool execution end
+    function handleToolResult(toolName, result) {
+        const stepId = getStepIdFromTool(toolName);
+        const cardId = `tool-${toolName}-${stepIndex}`;
+        const card = document.getElementById(cardId);
+        
+        const isSuccess = result.startsWith('SUCCESS:');
+        
+        if (stepId) {
+            updateStepperUI(stepId, isSuccess ? 'success' : 'failed', isSuccess ? getStepDescSuccess(toolName) : 'Operation Failed');
+        }
+
+        if (card) {
+            card.className = `tool-activity-card ${isSuccess ? 'success' : 'failed'}`;
+            
+            const statusBadge = card.querySelector('.tool-card-status-badge');
+            if (statusBadge) {
+                statusBadge.innerHTML = isSuccess 
+                    ? '<i class="fa-solid fa-circle-check"></i> Success' 
+                    : '<i class="fa-solid fa-triangle-exclamation"></i> Failed';
+            }
+            
+            const body = card.querySelector('.tool-card-body');
+            if (body) {
+                body.textContent = result;
+            }
+
+            // Parse file paths or URLs to display helper buttons
+            let actionsHtml = '';
+            
+            // Check for Google Sheet URL
+            const urlMatch = result.match(/(https:\/\/docs\.google\.com\/spreadsheets\/[^\s]+)/);
+            if (urlMatch) {
+                const sheetUrl = urlMatch[1];
+                actionsHtml += `<a href="${sheetUrl}" target="_blank" class="action-link-btn"><i class="fa-solid fa-share-from-square"></i> Open Google Sheet</a>`;
+            }
+
+            // Check for Excel / CSV Local Path (if any)
+            const pathMatch = result.match(/at:\s*([^\n\r]+)/) || result.match(/->\s*([^\n\r]+)/);
+            if (pathMatch && !urlMatch) {
+                const filePath = pathMatch[1].trim();
+                actionsHtml += `<span class="action-link-btn secondary"><i class="fa-solid fa-file-invoice"></i> Path: ${filePath.split('\\').pop().split('/').pop()}</span>`;
+            }
+
+            if (actionsHtml) {
+                const actionsContainer = document.createElement('div');
+                actionsContainer.className = 'tool-card-actions';
+                actionsContainer.innerHTML = actionsHtml;
+                card.appendChild(actionsContainer);
+            }
+        }
+    }
+
+    // Append system level error message
+    function appendSystemError(content) {
+        const errorCard = document.createElement('div');
+        errorCard.className = 'system-error-card';
+        errorCard.innerHTML = `
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <div class="system-error-content">
+                <h4>Execution Exception Encountered</h4>
+                <p>${content}</p>
+            </div>
+        `;
+        messagesArea.appendChild(errorCard);
+    }
+
+    // Stepper UI helper functions
+    function resetStepper() {
+        const steps = ['step-csv', 'step-excel', 'step-sheets', 'step-open'];
+        steps.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.className = 'step-item';
+                const desc = el.querySelector('.step-desc');
+                if (id === 'step-csv') desc.textContent = 'Faker sample employee database';
+                if (id === 'step-excel') desc.textContent = 'Populate and format sheet';
+                if (id === 'step-sheets') desc.textContent = 'Upload via Google API';
+                if (id === 'step-open') desc.textContent = 'Launch Excel locally';
+            }
+        });
+    }
+
+    function updateStepperUI(id, state, descText) {
+        const el = document.getElementById(id);
+        if (el) {
+            el.className = `step-item ${state}`;
+            if (descText) {
+                const desc = el.querySelector('.step-desc');
+                desc.textContent = descText;
+            }
+        }
+    }
+
+    function getStepIdFromTool(toolName) {
+        switch(toolName) {
+            case 'generate_employee_csv': return 'step-csv';
+            case 'import_csv_to_excel': return 'step-excel';
+            case 'import_csv_to_google_sheets': return 'step-sheets';
+            case 'open_excel_file': return 'step-open';
+            default: return null;
+        }
+    }
+
+    function getStepDescRunning(toolName) {
+        switch(toolName) {
+            case 'generate_employee_csv': return 'Generating dataset...';
+            case 'import_csv_to_excel': return 'Importing to Excel...';
+            case 'import_csv_to_google_sheets': return 'Uploading to drive...';
+            case 'open_excel_file': return 'Opening desktop app...';
+            default: return 'Running...';
+        }
+    }
+
+    function getStepDescSuccess(toolName) {
+        switch(toolName) {
+            case 'generate_employee_csv': return 'CSV file ready';
+            case 'import_csv_to_excel': return 'Workbook created';
+            case 'import_csv_to_google_sheets': return 'Synced successfully';
+            case 'open_excel_file': return 'Excel opened';
+            default: return 'Completed';
+        }
+    }
+
+    // Helper formatting functions
+    function getToolLabel(toolName) {
+        switch(toolName) {
+            case 'generate_employee_csv': return 'CSV Data Generation';
+            case 'import_csv_to_excel': return 'Excel Import & Styling';
+            case 'import_csv_to_google_sheets': return 'Google Sheets Sync';
+            case 'open_excel_file': return 'Desktop Excel Launcher';
+            default: return toolName;
+        }
+    }
+
+    function getToolIcon(toolName) {
+        switch(toolName) {
+            case 'generate_employee_csv': return '<i class="fa-solid fa-file-csv" style="color: var(--primary);"></i>';
+            case 'import_csv_to_excel': return '<i class="fa-solid fa-file-excel" style="color: var(--success);"></i>';
+            case 'import_csv_to_google_sheets': return '<i class="fa-solid fa-cloud-arrow-up" style="color: var(--primary);"></i>';
+            case 'open_excel_file': return '<i class="fa-solid fa-desktop" style="color: var(--warning);"></i>';
+            default: return '<i class="fa-solid fa-gear"></i>';
+        }
+    }
+
+    function scrollToBottom() {
+        messagesArea.scrollTop = messagesArea.scrollHeight;
+    }
+</script>
+
+</body>
+</html>

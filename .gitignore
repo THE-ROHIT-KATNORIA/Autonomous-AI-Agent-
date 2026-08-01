@@ -1,0 +1,31 @@
+# Environment
+.env
+__pycache__/
+*.pyc
+*.pyo
+
+# Output files
+output/
+
+# Credentials (never commit)
+credentials/service_account.json
+credentials/*.json
+!credentials/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+.pytest_cache/
+htmlcov/
+.coverage

@@ -1,0 +1,33 @@
+# LLM & Agent Framework
+langchain>=0.3.0
+langchain-ollama>=0.3.0
+langchain-core>=0.3.0
+langgraph>=0.4.0
+langgraph-checkpoint-sqlite>=2.0.0
+
+# Data Generation
+faker>=28.0.0
+pandas>=2.2.0
+
+# Excel
+openpyxl>=3.1.0
+
+# Google Sheets
+gspread>=6.0.0
+
+# API Server
+fastapi>=0.115.0
+uvicorn>=0.30.0
+
+# Configuration
+python-dotenv>=1.0.0
+
+# Testing
+pytest>=8.0.0
+pytest-asyncio>=0.24.0
+
+# Retry
+tenacity>=8.2.0
+
+# Logging
+colorama>=0.4.6
