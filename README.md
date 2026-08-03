@@ -154,6 +154,3 @@ multifeatureagent/
 ## License
 
 This project is licensed under the MIT License.
-
-<http://localhost:8000/>
-python server.py
