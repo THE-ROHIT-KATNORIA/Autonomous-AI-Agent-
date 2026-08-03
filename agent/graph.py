@@ -128,9 +128,9 @@ async def stream_agent(agent, user_input: str, thread_id: str = "default"):
                 if not messages:
                     continue
                 
-                msg = messages[0]
-                
                 if node_name == "agent":
+                    # Agent node returns a single message
+                    msg = messages[0]
                     if msg.content:
                         yield json.dumps({"type": "message", "content": msg.content})
                     if hasattr(msg, "tool_calls") and msg.tool_calls:
@@ -138,12 +138,14 @@ async def stream_agent(agent, user_input: str, thread_id: str = "default"):
                             yield json.dumps({"type": "tool_call", "tool": tc["name"], "args": tc["args"]})
                 
                 elif node_name == "tools":
-                    # Keep it brief for the UI
-                    content = msg.content
-                    if len(content) > 200:
-                        content = content[:200] + "..."
-                    yield json.dumps({"type": "tool_result", "tool": msg.name, "result": content})
+                    # Tools node can return MULTIPLE messages when tools run in parallel
+                    for msg in messages:
+                        content = msg.content
+                        if len(content) > 500:
+                            content = content[:500] + "..."
+                        yield json.dumps({"type": "tool_result", "tool": msg.name, "result": content})
                     
     except Exception as e:
         yield json.dumps({"type": "error", "content": str(e)})
         yield json.dumps({"type": "done"})
+

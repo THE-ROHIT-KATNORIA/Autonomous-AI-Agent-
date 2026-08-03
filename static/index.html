@@ -878,14 +878,6 @@
             </div>
         </div>
 
-        <!-- Typing Indicator -->
-        <div class="typing-bubble-container" id="typing-indicator">
-            <div class="typing-dot"></div>
-            <div class="typing-dot"></div>
-            <div class="typing-dot"></div>
-            <span class="typing-text">Agent processing task...</span>
-        </div>
-
         <div class="input-panel">
             <form class="input-form" id="chat-form">
                 <input type="text" id="prompt-input" placeholder="Instruct the agent (e.g. Generate employee CSV and sync to Sheets)..." autocomplete="off" required>
@@ -902,7 +894,6 @@
     const chatForm = document.getElementById('chat-form');
     const promptInput = document.getElementById('prompt-input');
     const sendBtn = document.getElementById('send-btn');
-    const typingIndicator = document.getElementById('typing-indicator');
     const wsStatusDot = document.getElementById('ws-status-dot');
     const wsStatusText = document.getElementById('ws-status-text');
 
@@ -948,7 +939,6 @@
             } else if (data.type === 'error') {
                 appendSystemError(data.content);
             } else if (data.type === 'done') {
-                typingIndicator.style.display = 'none';
                 sendBtn.disabled = false;
                 promptInput.disabled = false;
                 promptInput.focus();
@@ -981,7 +971,6 @@
         promptInput.value = '';
         sendBtn.disabled = true;
         promptInput.disabled = true;
-        typingIndicator.style.display = 'flex';
         scrollToBottom();
         stepIndex++;
     }

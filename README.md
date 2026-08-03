@@ -89,8 +89,9 @@ uvicorn server:app --reload
 ### Accessing the Web Portal
 
 Once the server is running, navigate to:
-- Web Portal: http://localhost:8000/
-- API Documentation (Swagger): http://localhost:127.0.0.1:8000/docs
+
+- Web Portal: <http://localhost:8000/>
+- API Documentation (Swagger): <http://localhost:127.0.0.1:8000/docs>
 
 ## API Endpoints
 
@@ -153,3 +154,6 @@ multifeatureagent/
 ## License
 
 This project is licensed under the MIT License.
+
+<http://localhost:8000/>
+python server.py

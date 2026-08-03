@@ -82,6 +82,32 @@ def _create_excel_workbook(csv_path: str, excel_path: Path) -> tuple[str, int]:
     return str(excel_path.resolve()), len(df)
 
 
+def _get_non_locked_path(base_path: Path) -> Path:
+    """If the file is locked by another process (e.g., Excel is open), return a versioned name like employees_v1.xlsx."""
+    if not base_path.exists():
+        return base_path
+
+    try:
+        # Check if the file is locked by attempting to open it for appending
+        with open(base_path, "a"):
+            pass
+        return base_path
+    except (IOError, PermissionError):
+        suffix = base_path.suffix
+        stem = base_path.stem
+        counter = 1
+        while True:
+            new_path = base_path.parent / f"{stem}_v{counter}{suffix}"
+            if not new_path.exists():
+                return new_path
+            try:
+                with open(new_path, "a"):
+                    pass
+                return new_path
+            except (IOError, PermissionError):
+                counter += 1
+
+
 @tool
 def import_csv_to_excel(csv_path: str, excel_filename: str = "employees.xlsx") -> str:
     """
@@ -103,7 +129,7 @@ def import_csv_to_excel(csv_path: str, excel_filename: str = "employees.xlsx") -
         return f"FAILED: CSV file not found at: {csv_path}"
 
     output_dir = settings.ensure_output_dir()
-    excel_path = output_dir / excel_filename
+    excel_path = _get_non_locked_path(output_dir / excel_filename)
 
     try:
         abs_path, row_count = _create_excel_workbook(csv_path, excel_path)
@@ -120,16 +146,43 @@ def import_csv_to_excel(csv_path: str, excel_filename: str = "employees.xlsx") -
     reraise=True,
 )
 def _launch_excel(excel_path: str):
-    """Open a file in the default application. Retried via tenacity."""
+    """Open a file in Microsoft Excel or the default application. Retried via tenacity."""
+    # On Windows, prioritize PowerShell COM automation to guarantee Excel launches in the foreground user session and stays open
     if os.name == "nt":
-        os.startfile(excel_path)
-    else:
-        excel_exe = settings.detect_excel_path()
-        subprocess.Popen(
-            [excel_exe, excel_path],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
-        )
+        try:
+            logger.info(f"Launching Excel via PowerShell COM automation for: {excel_path}")
+            win_path = str(Path(excel_path).resolve())
+            script_content = f"""
+$excel = New-Object -ComObject Excel.Application
+$excel.Visible = $true
+$excel.UserControl = $true
+$excel.Workbooks.Open('{win_path}')
+"""
+            output_dir = Path(settings.OUTPUT_DIR)
+            output_dir.mkdir(parents=True, exist_ok=True)
+            script_path = output_dir / "launch_excel.ps1"
+            script_path.write_text(script_content, encoding="utf-8")
+            
+            cmd = f'powershell -NoProfile -ExecutionPolicy Bypass -File "{script_path}"'
+            subprocess.Popen(cmd, shell=True)
+            return
+        except Exception as e:
+            logger.warning(f"PowerShell COM launch failed: {e}. Falling back to standard launch.")
+
+        try:
+            logger.info(f"Launching Excel via os.startfile for: {excel_path}")
+            os.startfile(excel_path)
+            return
+        except Exception as e:
+            logger.warning(f"os.startfile failed: {e}. Falling back to subprocess.")
+
+    # Fallback for non-Windows or if COM fails
+    excel_exe = settings.detect_excel_path()
+    subprocess.Popen(
+        [excel_exe, excel_path],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
 
 
 @tool

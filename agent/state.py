@@ -1,5 +1,5 @@
 """
-Agent State — defines the state schema used by LangGraph's StateGraph.
+Agent State — defines the state schema for LangGraph.
 """
 
 from typing import Annotated
